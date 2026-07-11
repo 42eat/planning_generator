@@ -1,6 +1,8 @@
-use anyhow::Result;
+use anyhow::{anyhow, Result};
 use serde::Deserialize;
-use std::fs::File;
+use std::{collections::HashSet, fs::File};
+
+const DISPONIBILITY_CSV_FILE: &str = "disponibility.csv";
 
 #[derive(Debug, Deserialize)]
 pub struct Disponibility {
@@ -25,12 +27,21 @@ pub struct Disponibility {
 }
 
 pub fn disponibilities() -> Result<Vec<Disponibility>> {
-    csv::Reader::from_reader(File::open("disponibility.csv")?)
+    let mut logins = HashSet::new();
+
+    csv::Reader::from_reader(File::open(DISPONIBILITY_CSV_FILE)?)
         .deserialize()
         .try_fold(Vec::new(), |mut acc, elem| {
             let mut disponibility: Disponibility = elem?;
 
             disponibility.login = disponibility.login.trim().to_lowercase();
+
+            if !logins.insert(disponibility.login.clone()) {
+                return Err(anyhow!(
+                    "{} is duplicated in {DISPONIBILITY_CSV_FILE}",
+                    disponibility.login
+                ));
+            }
 
             acc.push(disponibility);
             Ok(acc)
