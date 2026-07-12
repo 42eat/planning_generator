@@ -1,6 +1,9 @@
 pub const MEMBERS_LIST_CSV_FILE: &str = "members_list.csv";
 pub const DISPONIBILITY_CSV_FILE: &str = "disponibility.csv";
 
+pub const BARTENDER_ROLES: &[&str] = &["bartender", "coordinateur", "fondateur", "président"];
+pub const NON_BARTENDER_ROLES: &[&str] = &["equipier", "commis", "membre d'honneur"];
+
 pub const SHIFT_COUNT: usize = 14;
 
 pub const INCOMPATIBLE_ELEMENTS: &[&str] = &[];
