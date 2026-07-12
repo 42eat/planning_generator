@@ -2,7 +2,9 @@ use anyhow::{anyhow, Result};
 use serde::Deserialize;
 use std::{collections::HashSet, fs::File};
 
-const DISPONIBILITY_CSV_FILE: &str = "disponibility.csv";
+use crate::members::raw_members::MemberCsv;
+
+use crate::consts::{DISPONIBILITY_CSV_FILE, MEMBERS_LIST_CSV_FILE};
 
 #[derive(Debug, Deserialize)]
 pub struct Disponibility {
@@ -26,8 +28,12 @@ pub struct Disponibility {
     pub dimanche_soir: String,
 }
 
-pub fn disponibilities() -> Result<Vec<Disponibility>> {
-    let mut logins = HashSet::new();
+pub fn disponibilities(raw_members: Vec<MemberCsv>) -> Result<Vec<Disponibility>> {
+    let members_logins = raw_members
+        .into_iter()
+        .map(|m| m.login)
+        .collect::<HashSet<_>>();
+    let mut logins_in_disponibilities = HashSet::new();
 
     csv::Reader::from_reader(File::open(DISPONIBILITY_CSV_FILE)?)
         .deserialize()
@@ -36,7 +42,14 @@ pub fn disponibilities() -> Result<Vec<Disponibility>> {
 
             disponibility.login = disponibility.login.trim().to_lowercase();
 
-            if !logins.insert(disponibility.login.clone()) {
+            if !members_logins.contains(&disponibility.login) {
+                return Err(anyhow!(
+                    "{} is present in {DISPONIBILITY_CSV_FILE} but not in {MEMBERS_LIST_CSV_FILE}",
+                    disponibility.login
+                ));
+            }
+
+            if !logins_in_disponibilities.insert(disponibility.login.clone()) {
                 return Err(anyhow!(
                     "{} is duplicated in {DISPONIBILITY_CSV_FILE}",
                     disponibility.login

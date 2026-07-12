@@ -1,9 +1,9 @@
-use std::collections::HashSet;
-use std::fs::File;
-use std::io::Write;
 use crate::consts::*;
 use crate::members::{Availability, Member};
 use crate::planning::MemberIndex;
+use std::collections::HashSet;
+use std::fs::File;
+use std::io::Write;
 
 pub fn generate_planning_csv(members: &[Member], planning: &[Vec<MemberIndex>]) {
     let mut csv: String = get_csv_header();
@@ -21,20 +21,26 @@ pub fn generate_planning_csv(members: &[Member], planning: &[Vec<MemberIndex>]) 
                 Availability::Available => csv = csv + "," + "A_Present",
                 Availability::AvailableIfNecessary => csv = csv + "," + "AIF_Present",
                 Availability::NotAvailable => {
-                    panic!("Member {} was selected for shift {} but is not available",
-                           member.login, SHIFT[shift_index]);
-                },
+                    panic!(
+                        "Member {} was selected for shift {} but is not available",
+                        member.login, SHIFT[shift_index]
+                    );
+                }
             }
         }
         csv += "\n";
     }
 
-    File::create("result.csv").expect("Failed to create result.csv file")
-        .write_all(csv.as_bytes()).expect("Failed to write to result.csv file");
+    File::create("result.csv")
+        .expect("Failed to create result.csv file")
+        .write_all(csv.as_bytes())
+        .expect("Failed to write to result.csv file");
 }
 
 fn get_csv_header() -> String {
     "login".to_string()
-        + &SHIFT.iter().fold("".to_string(), |acc, shift| acc + "," + shift)
+        + &SHIFT
+            .iter()
+            .fold("".to_string(), |acc, shift| acc + "," + shift)
         + "\n"
 }
