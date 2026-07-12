@@ -4,8 +4,11 @@ use disponibility::disponibilities;
 mod bartenders;
 use bartenders::bartenders;
 
+mod raw_members;
+
 use crate::consts::SHIFT_COUNT;
 use crate::members::disponibility::Disponibility;
+use crate::members::raw_members::raw_members;
 use anyhow::Result;
 
 #[derive(Debug)]
@@ -24,8 +27,9 @@ pub enum Availability {
 }
 
 pub fn members() -> Result<Vec<Member>> {
-    let bartenders = bartenders()?;
-    let result = disponibilities()?
+    let raw_members = raw_members()?;
+    let bartenders = bartenders(&raw_members);
+    let result = disponibilities(raw_members)?
         .into_iter()
         .map(|disponibility| Member {
             login: disponibility.login.clone(),

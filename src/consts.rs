@@ -1,3 +1,6 @@
+pub const MEMBERS_LIST_CSV_FILE: &str = "members_list.csv";
+pub const DISPONIBILITY_CSV_FILE: &str = "disponibility.csv";
+
 pub const SHIFT_COUNT: usize = 14;
 
 pub const INCOMPATIBLE_ELEMENTS: &[&str] = &[];
